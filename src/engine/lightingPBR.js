@@ -203,6 +203,7 @@ export function enhanceLoadedGLB(root, renderer, { receiveShadow = true, castSha
       }
       if (mat.normalMap) {
         mat.normalMap.anisotropy = maxAniso;
+        if (mat.normalScale) mat.normalScale.set(0.5, 0.5);
       }
       if (mat.roughnessMap) {
         mat.roughnessMap.anisotropy = maxAniso;

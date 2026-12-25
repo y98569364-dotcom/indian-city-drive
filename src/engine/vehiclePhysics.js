@@ -82,9 +82,30 @@ export class PlayerVehicle {
         (gltf) => {
           const model = gltf.scene;
           enhanceLoadedGLB(model, this.renderer);
+          // AUTO-NORMALIZATION: raw GLB units vary wildly; always ~4.4m car.
+          model.traverse((o) => { if (o.name && o.name.startsWith('COL_')) o.visible = false; });
+          const rawBox = new THREE.Box3().setFromObject(model);
+          const rawSize = rawBox.getSize(new THREE.Vector3());
+          console.log('[IndoCity] raw GLB size', rawSize.x, rawSize.y, rawSize.z);
+          model.rotation.y = Math.PI / 2; // model front -X -> local +Z
+          const maxHoriz = Math.max(rawSize.x, rawSize.z);
+          const k = 4.4 / maxHoriz;
+          model.scale.setScalar(k);
+          model.updateMatrixWorld(true);
           const box = new THREE.Box3().setFromObject(model);
-          model.position.y = -box.min.y;
-          this.chassisGroup.add(model);
+          const center = box.getCenter(new THREE.Vector3());
+          model.position.x -= center.x;
+          model.position.z -= center.z;
+          model.position.y -= box.min.y;
+          const normGroup = new THREE.Group();
+          normGroup.add(model);
+          this.chassisGroup.add(normGroup);
+          model.updateMatrixWorld(true);
+          const nb = new THREE.Box3().setFromObject(normGroup);
+          const ns = nb.getSize(new THREE.Vector3());
+          console.log('[IndoCity] normalized car W x H x L =',
+            ns.x.toFixed(2), ns.y.toFixed(2), ns.z.toFixed(2),
+            'rotation.y =', model.rotation.y);
           this.addHeadlights();
           resolve(true);
         },
@@ -433,7 +454,7 @@ export class PlayerVehicle {
     // 7. Audio Engine & Brake Screech Update
     if (this.audio) {
       const normalizedSpeed = Math.abs(this.speed) / p.maxForwardSpeed;
-      const isCornerDrift = Math.abs(this.steerAngle) > 0.25 && Math.abs(this.speed) > 13;
+      const isCornerDrift = Math.abs(this.steerAngle) > 0.34 && Math.abs(this.speed) > 19;
       this.audio.updateEngine(normalizedSpeed, input.gas, isBrakingHard || isCornerDrift);
     }
   }

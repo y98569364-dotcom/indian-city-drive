@@ -90,8 +90,8 @@ export class CameraRig {
       return;
     }
 
-    const dist = mode === 'CLOSE' ? 5.8 : 8.2;
-    const height = mode === 'CLOSE' ? 2.45 : 3.35;
+    const dist = mode === 'CLOSE' ? 5.8 : 7.5;
+    const height = mode === 'CLOSE' ? 2.45 : 3.0;
     const lookAhead = 6.5 + speedRatio * 4.0;
     const turnLead = vehicle.steerAngle * 2.4;
 
@@ -101,11 +101,32 @@ export class CameraRig {
       vehicle.position.z - cosY * dist
     );
 
-    // Soft camera vs building collision clamp so camera never enters walls
-    for (let i = 0; i < colliders.length; i++) {
-      const b = colliders[i];
-      if (b.containsPoint(desiredPos)) {
-        desiredPos.y = Math.max(desiredPos.y, Math.min(b.max.y + 1.5, 9.5));
+    // Segment ray-march car pivot -> desiredPos; stop in front of walls.
+    {
+      const origin = new THREE.Vector3(vehicle.position.x,
+        vehicle.position.y + 1.5, vehicle.position.z);
+      const seg = desiredPos.clone().sub(origin);
+      const segLen = seg.length();
+      const steps = 12;
+      let hitT = 1;
+      const pt = new THREE.Vector3();
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        pt.copy(origin).addScaledVector(seg, t);
+        for (let j = 0; j < colliders.length; j++) {
+          const b = colliders[j];
+          if (pt.x > b.min.x - 0.35 && pt.x < b.max.x + 0.35 &&
+              pt.y > b.min.y - 0.35 && pt.y < b.max.y + 0.35 &&
+              pt.z > b.min.z - 0.35 && pt.z < b.max.z + 0.35) {
+            hitT = Math.min(hitT, Math.max(0, t - 1 / steps));
+            break;
+          }
+        }
+        if (hitT < 1) break;
+      }
+      if (hitT < 1) {
+        const minT = Math.min(1, 2.2 / Math.max(segLen, 0.001));
+        desiredPos.copy(origin).addScaledVector(seg, Math.max(hitT, minT));
       }
     }
 

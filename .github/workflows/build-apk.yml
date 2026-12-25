@@ -42,6 +42,36 @@ jobs:
             sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' "$MANIFEST"
           fi
 
+      - name: Patch MainActivity audio pause on background
+        run: |
+          python3 - <<'PYEOF'
+          import glob
+          for f in glob.glob('android/app/src/main/java/**/MainActivity.java', recursive=True):
+              src = open(f).read()
+              if 'onPause' not in src:
+                  src = src.rstrip()
+                  assert src.endswith('}')
+                  src = src[:src.rfind('}')] + '''
+              @Override public void onPause() {
+                  super.onPause();
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().onPause();
+                      getBridge().getWebView().pauseTimers();
+                  }
+              }
+              @Override public void onResume() {
+                  super.onResume();
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().onResume();
+                      getBridge().getWebView().resumeTimers();
+                  }
+              }
+          }
+          '''
+                  open(f, 'w').write(src)
+                  print('patched', f)
+          PYEOF
+
       - name: Build Debug APK
         run: |
           cd android

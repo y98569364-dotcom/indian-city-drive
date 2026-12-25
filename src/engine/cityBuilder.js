@@ -534,5 +534,24 @@ export class CityBuilder {
     for (const [x, z, r] of shrubs) {
       placeTree(TREE_PACK_NODES.bougainvillea, TREE_PACK_NODES.colBougainvillea, x, z, r, 0.9);
     }
+
+    // Road-end red/white barriers at main road dead ends (~+/-90m)
+    const barrierMatA = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.7 });
+    const barrierMatB = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.7 });
+    for (const [bx, bz, rot] of [[90, 0, 0], [-90, 0, 0], [0, 90, Math.PI / 2], [0, -90, Math.PI / 2]]) {
+      for (let i = -2; i <= 2; i++) {
+        const block = new THREE.Mesh(
+          new THREE.BoxGeometry(1.6, 0.9, 0.6), i % 2 === 0 ? barrierMatA : barrierMatB);
+        const off = i * 1.7;
+        block.position.set(bx + (rot === 0 ? 0 : off), 0.45, bz + (rot === 0 ? off : 0));
+        block.rotation.y = rot;
+        block.castShadow = true; block.receiveShadow = true;
+        this.scene.add(block);
+      }
+      const half = rot === 0 ? [0.4, 4.4] : [4.4, 0.4];
+      this.colliders.push(new THREE.Box3(
+        new THREE.Vector3(bx - half[0], 0, bz - half[1]),
+        new THREE.Vector3(bx + half[0], 0.9, bz + half[1])));
+    }
   }
 }

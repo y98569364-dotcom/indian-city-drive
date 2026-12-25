@@ -16,6 +16,20 @@ export class AudioManager {
     this.ctx = null;
     this.buffers = {};
     this.muted = false;
+    const pauseAudio = () => {
+      try { this.setHorn(false); } catch (e) {}
+      if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
+    };
+    const resumeAudio = () => {
+      if (!this.muted && this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pauseAudio(); else resumeAudio();
+    });
+    window.addEventListener('pagehide', pauseAudio);
+    window.addEventListener('blur', pauseAudio);
+    window.addEventListener('pageshow', resumeAudio);
+    window.addEventListener('focus', resumeAudio);
     this.unlocked = false;
 
     this.engineSource = null;
