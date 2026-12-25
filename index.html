@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Indian City Drive 3D</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen">
+    <div class="loader-card">
+      <h1>INDIAN CITY DRIVE</h1>
+      <p id="loading-status">Loading 3D City Assets...</p>
+      <div class="progress-track"><div id="loading-bar"></div></div>
+      <button id="start-btn" class="hidden">TAP TO DRIVE</button>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Minimap -->
+    <div class="top-left">
+      <canvas id="minimap" width="136" height="136"></canvas>
+      <div id="zone-label">Ghanta Ghar Chowk</div>
+    </div>
+
+    <!-- Top Right: Action Buttons -->
+    <div class="top-right">
+      <button id="btn-cam" class="hud-chip" title="Switch Camera">CAM: CHASE</button>
+      <button id="btn-time" class="hud-chip" title="Day / Sunset">DAY</button>
+      <button id="btn-lights" class="hud-chip" title="Headlights">LIGHTS</button>
+      <button id="btn-audio" class="hud-chip" title="Toggle Sound">SFX ON</button>
+      <button id="btn-reset" class="hud-chip" title="Respawn at Chowk">RESET</button>
+    </div>
+
+    <!-- Bottom Center: Speedometer -->
+    <div class="speedo-panel">
+      <div class="speed-val" id="speed-val">0</div>
+      <div class="speed-meta">
+        <span class="unit">KM/H</span>
+        <span class="gear" id="gear-val">N</span>
+      </div>
+    </div>
+
+    <!-- Bottom Left: Steering Touch Controls -->
+    <div class="controls-left">
+      <button id="btn-left" class="ctrl-btn steer-btn" aria-label="Turn Left">&#9664;</button>
+      <button id="btn-right" class="ctrl-btn steer-btn" aria-label="Turn Right">&#9654;</button>
+    </div>
+
+    <!-- Bottom Right: Horn, Brake/Reverse, Gas -->
+    <div class="controls-right">
+      <button id="btn-horn" class="ctrl-btn horn-btn" aria-label="Horn">HORN</button>
+      <button id="btn-brake" class="ctrl-btn pedal-btn brake-btn" aria-label="Brake / Reverse">BRAKE</button>
+      <button id="btn-gas" class="ctrl-btn pedal-btn gas-btn" aria-label="Accelerate">GAS</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

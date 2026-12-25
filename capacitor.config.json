@@ -1,0 +1,10 @@
+{
+  "appId": "com.indiancity.drive",
+  "appName": "Indian City Drive",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#1a222d"
+  }
+}
